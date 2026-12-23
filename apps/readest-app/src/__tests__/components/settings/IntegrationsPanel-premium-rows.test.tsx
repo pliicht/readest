@@ -41,6 +41,10 @@ vi.mock('@/app/opds/components/CatalogManager', () => ({ CatalogManager: () => n
 
 import IntegrationsPanel from '@/components/settings/IntegrationsPanel';
 
+/**
+ * Cloud sync is no longer premium-gated on the client: every reader — signed
+ * out, free, or paid — opens the provider's sub-page directly.
+ */
 const premiumRows = ['Google Drive', 'WebDAV', 'S3 Storage', 'OneDrive', 'iCloud'];
 
 afterEach(() => {
@@ -49,19 +53,19 @@ afterEach(() => {
   auth.user = null;
 });
 
-describe('IntegrationsPanel premium cloud-sync rows', () => {
-  it.each(premiumRows)('opens sign-in directly for %s when signed out', (title) => {
+describe('IntegrationsPanel cloud-sync rows', () => {
+  it.each(premiumRows)('opens the %s sub-page directly when signed out', (title) => {
     render(<IntegrationsPanel />);
     fireEvent.click(screen.getByRole('button', { name: title }));
-    expect(push).toHaveBeenCalledTimes(1);
-    expect(push.mock.calls[0]![0]).toMatch(/^\/auth\?redirect=/);
+    expect(push).not.toHaveBeenCalled();
+    expect(screen.getByText(/Sync your library/)).toBeTruthy();
   });
 
-  it.each(premiumRows)('opens the plans page for %s on a free plan', (title) => {
+  it.each(premiumRows)('opens the %s sub-page directly on a free plan', (title) => {
     auth.user = { id: 'u1' };
     render(<IntegrationsPanel />);
     fireEvent.click(screen.getByRole('button', { name: title }));
-    expect(push).toHaveBeenCalledTimes(1);
-    expect(push.mock.calls[0]![0]).toMatch(/^\/user\?redirect=/);
+    expect(push).not.toHaveBeenCalled();
+    expect(screen.getByText(/Sync your library/)).toBeTruthy();
   });
 });

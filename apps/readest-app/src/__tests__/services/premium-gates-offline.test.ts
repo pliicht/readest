@@ -155,17 +155,18 @@ describe('premium gates of user-configured endpoints while the session cannot re
     expect(await customTTSReady()).toBe(true);
   });
 
-  it('keeps them closed for a free account', async () => {
+  it('keeps them open for a free account (client premium gate disabled)', async () => {
     localStorage.setItem('token', storedToken('free'));
-    expect(await lookupBank()).toEqual({ ok: false, reason: 'unsupported' });
-    expect(mocks.lookupInContext).not.toHaveBeenCalled();
-    expect(await canAskAIForHint()).toBe(false);
-    expect(await customTTSReady()).toBe(false);
+    expect(await lookupBank()).toEqual({ ok: true, headword: 'bank', sourceLabel: 'LLM' });
+    expect(mocks.lookupInContext).toHaveBeenCalled();
+    expect(await canAskAIForHint()).toBe(true);
+    expect(await customTTSReady()).toBe(true);
   });
 
-  it('keeps them closed once signed out', async () => {
-    expect(await lookupBank()).toEqual({ ok: false, reason: 'unsupported' });
-    expect(await canAskAIForHint()).toBe(false);
-    expect(await customTTSReady()).toBe(false);
+  it('keeps them open once signed out (client premium gate disabled)', async () => {
+    expect(await lookupBank()).toEqual({ ok: true, headword: 'bank', sourceLabel: 'LLM' });
+    expect(mocks.lookupInContext).toHaveBeenCalled();
+    expect(await canAskAIForHint()).toBe(true);
+    expect(await customTTSReady()).toBe(true);
   });
 });
