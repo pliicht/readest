@@ -720,8 +720,9 @@ export class NativeAppService extends BaseAppService {
       }
     }
     if (
-      process.env['NEXT_PUBLIC_PORTABLE_APP'] ||
-      (await this.fs.exists(`${execDir}/${SETTINGS_FILENAME}`, 'None'))
+      this.isDesktopApp &&
+      (process.env['NEXT_PUBLIC_PORTABLE_APP'] ||
+        (await this.fs.exists(`${execDir}/${SETTINGS_FILENAME}`, 'None')))
     ) {
       this.isPortableApp = true;
       this.fs.resolvePath = getPathResolver({
